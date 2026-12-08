@@ -5,10 +5,12 @@
 // the free-text name is appended as UTF-8 bytes. The whole thing is
 // base64url-encoded (no padding) so it's URL-hash safe.
 
-const CASE_CODEC_VERSION = 2;
+const CASE_CODEC_VERSION = 3;
 // v2 adds per-ear probe fit (chance 7 bits, severity 2 bits); v1 links
 // still decode, with the default probe fit (always clean).
-const SUPPORTED_CODEC_VERSIONS = [1, 2];
+// v3 adds a per-ear artefactFlagged bit (Type Ad artefacts go green); v1/v2
+// links decode with it off.
+const SUPPORTED_CODEC_VERSIONS = [1, 2, 3];
 const PROBE_FIT_SEVERITY_CODES = ['mild', 'moderate', 'severe'];
 
 const TYMP_TYPES = ['A', 'As', 'Ad', 'Ar', 'B', 'C', 'other'];
@@ -86,6 +88,7 @@ function packEar(w, ear) {
   const fit = ear.probeFit || {};
   w.write(Math.max(0, Math.min(100, Math.round(Number(fit.prob) || 0))), 7);
   w.write(enumIndex(PROBE_FIT_SEVERITY_CODES, fit.severity, 1), 2);
+  w.write(ear.artefactFlagged ? 1 : 0, 1);
 }
 
 function unpackEar(r, version) {
@@ -104,7 +107,8 @@ function unpackEar(r, version) {
   const probeFit = version >= 2
     ? { prob: Math.min(100, r.read(7)), severity: PROBE_FIT_SEVERITY_CODES[r.read(2)] || 'moderate' }
     : { prob: 0, severity: 'moderate' };
-  return { tympType, peakAdmittance, TPP, ECV, gradient, reflexShape, reflexes, probeFit };
+  const artefactFlagged = version >= 3 ? r.read(1) === 1 : false;
+  return { tympType, peakAdmittance, TPP, ECV, gradient, reflexShape, reflexes, probeFit, artefactFlagged };
 }
 
 function base64urlEncode(bytes) {
@@ -138,9 +142,9 @@ function encodePatientCompact(p) {
 }
 
 // Structured portion is fixed-length: 4 (version) + 2 * (3+9+10+9+9+3+48) bits,
-// plus 2 * (7+2) probe-fit bits from v2.
+// plus 2 * (7+2) probe-fit bits from v2 and 2 * 1 artefact bit from v3.
 function structuredBytes(version) {
-  const earBits = 3 + 9 + 10 + 9 + 9 + 3 + 48 + (version >= 2 ? 7 + 2 : 0);
+  const earBits = 3 + 9 + 10 + 9 + 9 + 3 + 48 + (version >= 2 ? 7 + 2 : 0) + (version >= 3 ? 1 : 0);
   return Math.ceil((4 + 2 * earBits) / 8);
 }
 

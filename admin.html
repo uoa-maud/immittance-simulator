@@ -384,6 +384,11 @@
             </select>
             <span class="field-hint">How noisy a problem fit is</span>
           </div>
+          <div class="field-row">
+            <label>Device flags Ad artefacts</label>
+            <input type="checkbox" id="right-artefactFlagged">
+            <span class="field-hint">Type Ad only: when the pressure is outside 20–100 daPa from TPP the traces are artefact. Ticked, the device's green box judges only the dip size, so artefacts can go green (they don't grow with level). Unticked, artefacts never go green.</span>
+          </div>
 
           <h3>Reflex Trace Shape — Right Ear</h3>
           <div class="shape-picker" id="shape-picker-right">
@@ -479,6 +484,11 @@
               <option value="severe">Severe</option>
             </select>
             <span class="field-hint">How noisy a problem fit is</span>
+          </div>
+          <div class="field-row">
+            <label>Device flags Ad artefacts</label>
+            <input type="checkbox" id="left-artefactFlagged">
+            <span class="field-hint">Type Ad only: when the pressure is outside 20–100 daPa from TPP the traces are artefact. Ticked, the device's green box judges only the dip size, so artefacts can go green (they don't grow with level). Unticked, artefacts never go green.</span>
           </div>
 
           <h3>Reflex Trace Shape — Left Ear</h3>

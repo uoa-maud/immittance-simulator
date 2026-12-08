@@ -155,6 +155,7 @@ function defaultEar() {
     ECV: 1.20,
     gradient: 75,
     probeFit: { ...DEFAULT_PROBE_FIT },
+    artefactFlagged: false,
     reflexes: {
       ipsi:  { 500: 85, 1000: 85, 2000: 90 },
       contra: { 500: 80, 1000: 80, 2000: 85 }
@@ -182,6 +183,8 @@ function editPatient(id) {
     const fit = probeFitSettings(d);
     setField(ear, 'probeFitProb', fit.prob);
     setField(ear, 'probeFitSeverity', fit.severity);
+    const flag = document.getElementById(`${ear}-artefactFlagged`);
+    if (flag) flag.checked = !!d.artefactFlagged;
 
     ['ipsi', 'contra'].forEach(mode => {
       [500, 1000, 2000].forEach(freq => {
@@ -217,6 +220,7 @@ function saveEdit() {
     d.ECV           = parseFloat(getField(ear, 'ECV')) || 1.2;
     d.gradient      = parseInt(getField(ear, 'gradient')) || 75;
     d.probeFit      = probeFitSettings({ probeFit: { prob: getField(ear, 'probeFitProb'), severity: getField(ear, 'probeFitSeverity') } });
+    d.artefactFlagged = !!document.getElementById(`${ear}-artefactFlagged`)?.checked;
 
     ['ipsi', 'contra'].forEach(mode => {
       [500, 1000, 2000].forEach(freq => {

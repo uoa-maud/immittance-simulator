@@ -755,7 +755,13 @@ function onReflexCellClick(td, cvs, ampDiv, ear, mode, freq, level) {
   // result is also recorded as unclear.
   const unclear = !!state.probeFit && state.probeFit.state !== 'good';
   const reachesCriterion = amplitude >= REFLEX_CRITERION;
-  const positive = !isNoisy && reachesCriterion && (unclear || (threshold !== null && level >= threshold));
+  // Type Ad artefacts (pressure outside the 20-100 daPa window): a careful
+  // categoriser ignores them, but with earData.artefactFlagged the device
+  // judges only the dip size, so a big enough artefact goes green even
+  // though it doesn't grow with level. The student has to spot it.
+  const positive = isNoisy
+    ? (!!earData.artefactFlagged && reachesCriterion)
+    : reachesCriterion && (unclear || (threshold !== null && level >= threshold));
   const result = { trace, positive, amplitude, unclear };
   const key = `${ear}-${mode}-${freq}-${level}`;
   if (state.reflexResults[key]) {
